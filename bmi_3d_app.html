@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BMI Educational Website</title>
+
+  <style>
+    :root{
+      --bg:#f4f6f9;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --blue:#2196f3;
+
+      --green:#2e7d32;
+      --yellow:#f9a825;
+      --red:#c62828;
+    }
+
+    body{
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin:0;
+      color:var(--text);
+    }
+
+    /* Header with logos */
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:14px 28px;
+      background:var(--card);
+      box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    }
+    .header img{ height:56px; object-fit:contain; }
+
+    .container{
+      max-width:1100px;
+      margin:22px auto;
+      padding:0 18px 26px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:0 8px 22px rgba(17,24,39,0.06);
+      padding:18px;
+    }
+
+    h2{ margin:0 0 10px; }
+    label{ display:block; margin-top:12px; color:var(--muted); font-size:14px; }
+
+    input{
+      width:100%;
+      padding:12px 12px;
+      margin-top:6px;
+      border-radius:10px;
+      border:1px solid #cfd6df;
+      font-size:15px;
+      outline:none;
+      background:#fbfcfd;
+    }
+
+    button{
+      margin-top:14px;
+      width:100%;
+      padding:12px 14px;
+      border:0;
+      border-radius:12px;
+      background:var(--blue);
+      color:#fff;
+      font-size:15px;
+      cursor:pointer;
+    }
+
+    .resultBox{
+      margin-top:14px;
+      border-radius:12px;
+      padding:12px 12px;
+      border:1px solid var(--border);
+      background:#f8fafc;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:8px 10px;
+      border-radius:999px;
+      font-weight:bold;
+      margin-bottom:8px;
+      border:1px solid;
+      background:rgba(0,0,0,0.03);
+    }
+
+    .green { color:var(--green); border-color:rgba(46,125,50,0.35); background:rgba(46,125,50,0.10); }
+    .yellow{ color:var(--yellow); border-color:rgba(249,168,37,0.35); background:rgba(249,168,37,0.12); }
+    .red   { color:var(--red); border-color:rgba(198,40,40,0.35); background:rgba(198,40,40,0.12); }
+
+    .note{
+      margin-top:12px;
+      font-size:12.5px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .formula{
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+    code{
+      background:#f3f4f6;
+      padding:2px 6px;
+      border-radius:6px;
+    }
+
+    /* Avatar card */
+    .avatarTitle{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .avatarTitle small{ color:var(--muted); }
+
+    canvas{
+      width:100%;
+      height:420px;
+      display:block;
+      border-radius:14px;
+      background:linear-gradient(180deg, #f7fafc, #eef2f7);
+      border:1px solid var(--border);
+    }
+
+    /* Responsive: stack */
+    @media (max-width: 900px){
+      .grid{ grid-template-columns:1fr; }
+      .header img{ height:42px; }
+      canvas{ height:360px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header Logos -->
+  <div class="header">
+    <img src="alshiddi.png" alt="Alshiddi Solutions Logo">
+    <img src="riyadh_schools.png" alt="Riyadh Schools Logo">
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      <!-- Left: calculator -->
+      <div class="card">
+        <h2>BMI Educational Calculator</h2>
+
+        <label>Weight (kg) – e.g., 70</label>
+        <input type="number" id="weight" placeholder="70">
+
+        <label>Height (cm) – e.g., 175</label>
+        <input type="number" id="height" placeholder="175">
+
+        <button onclick="calculateBMI()">Calculate BMI</button>
+
+        <div class="formula">
+          BMI formula: <code>BMI = Weight (kg) ÷ (Height (m) × Height (m))</code><br>
+          Height is converted automatically from cm to meters: <code>height_m = height_cm / 100</code>
+        </div>
+
+        <div class="resultBox" id="resultBox" style="display:none;">
+          <div id="pill" class="pill green">BMI: --</div>
+          <div id="resultText"></div>
+
+          <div class="note">
+            Educational Note: BMI is a general health indicator and does not fully reflect body composition.
+            Results may differ for athletes, children, and teenagers. This tool is for educational purposes only
+            and does not replace professional medical advice.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 3D avatar -->
+      <div class="card">
+        <div class="avatarTitle">
+          <div>
+            <strong>3D Avatar</strong><br>
+            <small>Neutral model • Changes by BMI category</small>
+          </div>
+          <small id="avatarLabel">—</small>
+        </div>
+
+        <canvas id="avatarCanvas"></canvas>
+
+        <div class="note" style="margin-top:10px;">
+          The avatar is an approximate visual representation only. It is designed to be neutral, respectful,
+          and non-stigmatizing.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+  <script>
+    // ------------------ 3D SETUP ------------------
+    const canvas = document.getElementById("avatarCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 1.6, 5.3);
+
+    // lighting
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    keyLight.position.set(3, 5, 4);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.55);
+    fillLight.position.set(-3, 2, 5);
+    scene.add(fillLight);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambient);
+
+    // ground shadow-ish
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(1.45, 48),
+      new THREE.MeshStandardMaterial({ color: 0xDDE3EA, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.75;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Neutral mannequin material (non-stigmatizing)
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x8EC5FF,
+      roughness: 0.65,
+      metalness: 0.05
+    });
+
+    let avatarGroup = new THREE.Group();
+    scene.add(avatarGroup);
+
+    function resizeRenderer() {
+      const rect = canvas.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeRenderer);
+    resizeRenderer();
+
+    // Build a simple human mannequin with adjustable proportions
+    function buildAvatar(params){
+      const g = new THREE.Group();
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(params.headR, 32, 32), mat);
+      head.position.y = 1.55;
+      g.add(head);
+
+      // Neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(params.neckR, params.neckR, 0.18, 24), mat);
+      neck.position.y = 1.38;
+      g.add(neck);
+
+      // Torso (cylinder)
+      const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(params.torsoTopR, params.torsoBotR, params.torsoH, 32),
+        mat
+      );
+      torso.position.y = 0.65;
+      g.add(torso);
+
+      // Hips
+      const hips = new THREE.Mesh(
+        new THREE.CylinderGeometry(params.hipR, params.hipR, 0.25, 28),
+        mat
+      );
+      hips.position.y = 0.10;
+      g.add(hips);
+
+      // Arms
+      const armGeo = new THREE.CylinderGeometry(params.armR, params.armR, params.armH, 24);
+      const leftArm = new THREE.Mesh(armGeo, mat);
+      leftArm.position.set(-(params.torsoTopR + 0.22), 0.80, 0);
+      leftArm.rotation.z = Math.PI/12;
+      g.add(leftArm);
+
+      const rightArm = new THREE.Mesh(armGeo, mat);
+      rightArm.position.set((params.torsoTopR + 0.22), 0.80, 0);
+      rightArm.rotation.z = -Math.PI/12;
+      g.add(rightArm);
+
+      // Legs
+      const legGeo = new THREE.CylinderGeometry(params.legR, params.legR, params.legH, 24);
+      const leftLeg = new THREE.Mesh(legGeo, mat);
+      leftLeg.position.set(-0.22, -0.48, 0);
+      g.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(legGeo, mat);
+      rightLeg.position.set(0.22, -0.48, 0);
+      g.add(rightLeg);
+
+      return g;
+    }
+
+    // Distinct body models per BMI category (approximate, respectful)
+    const AVATAR_PRESETS = {
+      underweight:  { label: "Underweight (نحيف)",             headR:0.22, neckR:0.08, torsoTopR:0.25, torsoBotR:0.22, torsoH:1.05, hipR:0.22, armR:0.07, armH:0.85, legR:0.08, legH:1.05 },
+      normal:       { label: "Normal / Healthy (معتدل)",       headR:0.23, neckR:0.085,torsoTopR:0.30, torsoBotR:0.28, torsoH:1.10, hipR:0.28, armR:0.08, armH:0.88, legR:0.09, legH:1.08 },
+      athletic:     { label: "Athletic / Muscular (عضلي)",     headR:0.235,neckR:0.09, torsoTopR:0.34, torsoBotR:0.30, torsoH:1.12, hipR:0.30, armR:0.095,armH:0.92, legR:0.10, legH:1.10 },
+      overweight:   { label: "Overweight (سمين)",              headR:0.24, neckR:0.095,torsoTopR:0.38, torsoBotR:0.40, torsoH:1.12, hipR:0.40, armR:0.10, armH:0.92, legR:0.11, legH:1.10 },
+      obese:        { label: "Obese (سمين جدًا)",              headR:0.245,neckR:0.10, torsoTopR:0.44, torsoBotR:0.48, torsoH:1.14, hipR:0.48, armR:0.115,armH:0.95, legR:0.12, legH:1.10 },
+      morbid:       { label: "Obesity Morbid (سمنة مفرطة)",    headR:0.25, neckR:0.105,torsoTopR:0.50, torsoBotR:0.56, torsoH:1.15, hipR:0.56, armR:0.125,armH:0.97, legR:0.13, legH:1.10 }
+    };
+
+    function setAvatar(presetKey){
+      // remove old avatar
+      scene.remove(avatarGroup);
+      avatarGroup = new THREE.Group();
+
+      const params = AVATAR_PRESETS[presetKey] || AVATAR_PRESETS.normal;
+      const model = buildAvatar(params);
+
+      // Slight tilt + position for nicer view
+      model.position.y = 0.2;
+      avatarGroup.add(model);
+
+      scene.add(avatarGroup);
+
+      document.getElementById("avatarLabel").textContent = params.label;
+    }
+
+    // Default avatar (before calculation)
+    setAvatar("normal");
+
+    function animate(){
+      requestAnimationFrame(animate);
+      avatarGroup.rotation.y += 0.008; // gentle rotation
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ------------------ BMI LOGIC ------------------
+    function calculateBMI(){
+      const weight = parseFloat(document.getElementById("weight").value);
+      const heightCm = parseFloat(document.getElementById("height").value);
+
+      // Validation (realistic ranges)
+      if (!weight || !heightCm || weight <= 0 || heightCm <= 0 || weight > 300 || heightCm > 250){
+        alert("Please enter realistic positive values (Weight: 1–300 kg, Height: 1–250 cm).");
+        return;
+      }
+
+      const heightM = heightCm / 100;
+      const bmi = weight / (heightM * heightM);
+      const rounded = bmi.toFixed(1);
+
+      let categoryText = "";
+      let pillClass = "green";
+      let presetKey = "normal";
+
+      if (bmi < 18.5){
+        categoryText = "Underweight (نحيف)";
+        pillClass = "yellow";
+        presetKey = "underweight";
+      } else if (bmi < 25){
+        categoryText = "Normal / Healthy (معتدل)";
+        pillClass = "green";
+        presetKey = "normal";
+      } else if (bmi < 27){
+        categoryText = "Athletic / Muscular (عضلي)";
+        pillClass = "green";
+        presetKey = "athletic";
+      } else if (bmi < 30){
+        categoryText = "Overweight (سمين)";
+        pillClass = "yellow";
+        presetKey = "overweight";
+      } else if (bmi < 35){
+        categoryText = "Obese (سمين جدًا)";
+        pillClass = "red";
+        presetKey = "obese";
+      } else {
+        categoryText = "Obesity Morbid (سمنة مفرطة)";
+        pillClass = "red";
+        presetKey = "morbid";
+      }
+
+      // Show result card
+      document.getElementById("resultBox").style.display = "block";
+      const pill = document.getElementById("pill");
+      pill.className = "pill " + pillClass;
+      pill.textContent = `BMI: ${rounded}`;
+
+      document.getElementById("resultText").innerHTML =
+        `<div style="margin-top:6px; color:#111827;">
+          <strong>Category:</strong> ${categoryText}
+        </div>`;
+
+      // Update avatar (distinct 3D body model per category)
+      setAvatar(presetKey);
+    }
+  </script>
+</body>
+</html>
